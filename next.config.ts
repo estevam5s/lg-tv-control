@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // permite abrir o painel pelo celular na rede de casa durante o desenvolvimento
+  allowedDevOrigins: ["192.168.*.*", "*.local"],
   turbopack: {
     rules: {
       "*.css": {
