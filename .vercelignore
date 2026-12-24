@@ -1,0 +1,7 @@
+# nunca enviar dados locais nem segredos para a Vercel
+data
+.env
+.env.*
+.next
+node_modules
+*.log
