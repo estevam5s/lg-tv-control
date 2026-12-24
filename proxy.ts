@@ -6,6 +6,8 @@ import { bridgeEndpoint, forgetBridge } from "@/lib/bridge-resolve";
 // Dois papéis:
 // - na Vercel (BRIDGE_MODE=remote): exige o código de acesso e repassa /api/* para o computador de casa;
 // - em casa: bloqueia quem chega pelo túnel sem o segredo da ponte.
+const SITE = new Set(["/", "/recursos", "/como-funciona", "/piloto-automatico", "/de-longe", "/instalar", "/perguntas", "/privacidade", "/robots.txt", "/sitemap.xml"]);
+
 export async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
 
@@ -19,6 +21,8 @@ export async function proxy(req: NextRequest) {
   const authed = isAuthorized(req.cookies.get(AUTH_COOKIE)?.value);
   const isApi = path.startsWith("/api/");
 
+  // site público: não toca na TV nem na casa
+  if (SITE.has(path)) return NextResponse.next();
   if (path === "/api/auth" || path === "/api/bridge") return NextResponse.next();
   if (!authed) {
     if (isApi || path === "/tv") return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
@@ -45,5 +49,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|icon.svg|manifest.webmanifest).*)"],
+  matcher: ["/((?!_next/static|_next/image|brand/|icon.svg|manifest.webmanifest).*)"],
 };

@@ -13,7 +13,7 @@ export const NAV: NavGroup[] = [
     id: "controle",
     label: "Controle",
     items: [
-      { href: "/", label: "Painel", icon: LayoutGrid, desc: "Agora na TV, som, entradas e atalhos", keywords: "inicio dashboard volume" },
+      { href: "/painel", label: "Painel", icon: LayoutGrid, desc: "Agora na TV, som, entradas e atalhos", keywords: "inicio dashboard volume" },
       {
         href: "/controle", label: "Controle remoto", short: "Controle", icon: Gamepad2, desc: "Direcional, touchpad, teclado e números",
         subs: [

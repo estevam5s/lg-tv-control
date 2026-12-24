@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ChevronDown, ChevronsLeft, ChevronsRight, Globe2, MoreHorizontal, Power, QrCode, Search, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronsLeft, ChevronsRight, Globe2, MoreHorizontal, Power, QrCode, Search, X } from "lucide-react";
 import { useTv } from "./tv-provider";
 import { useAppNames } from "./use-apps";
 import { CommandPalette, openPalette } from "./command-palette";
 import { NAV, type NavItem } from "./nav";
+import { Simbolo } from "./site/marca";
 import { apiFetch, cn } from "@/lib/client";
 
-const MOBILE_MAIN = ["/", "/controle", "/ao-vivo", "/apps"];
+const MOBILE_MAIN = ["/painel", "/controle", "/ao-vivo", "/apps"];
 
 const STATUS = {
   connected: { label: "Conectada", dot: "bg-ok" },
@@ -51,7 +52,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [rail, setRail] = usePref("lgtv:rail", false);
   if (path.startsWith("/login")) return <>{children}</>;
 
-  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const active = (href: string) => path === href || path.startsWith(`${href}/`);
   // no celular o /controle é um app de tela cheia com a própria barra
   const fullRemote = path === "/controle";
 
@@ -60,7 +61,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 md:flex", rail ? "w-[68px]" : "w-64")}>
         <div className={cn("flex h-14 items-center gap-2.5 border-b border-line", rail ? "justify-center px-2" : "px-4")}>
           <div className="grid h-7 w-7 shrink-0 place-items-center rounded bg-accent text-accent-fg">
-            <Power className="h-4 w-4" strokeWidth={2.5} />
+            <Simbolo className="h-5 w-5" />
           </div>
           {!rail && (
             <div className="min-w-0 flex-1 leading-tight">
@@ -93,6 +94,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <SidebarFooter rail={rail} />
+        <Link
+          href="/"
+          title="Voltar ao site"
+          className={cn("flex h-11 items-center gap-2 border-t border-line text-sm text-muted hover:bg-raised hover:text-fg", rail ? "justify-center" : "px-5")}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {!rail && "Voltar ao site"}
+        </Link>
         <button
           onClick={() => setRail(!rail)}
           className="flex h-10 items-center justify-center gap-2 border-t border-line text-xs text-muted hover:text-fg"
@@ -129,6 +138,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </button>
               <button onClick={() => setMore(false)} aria-label="Fechar" className="p-2 text-muted"><X className="h-4 w-4" /></button>
             </div>
+            <Link href="/" className="mt-2 flex items-center gap-3 rounded-md border border-line px-3 py-2.5 text-sm hover:bg-raised">
+              <ArrowLeft className="h-4 w-4 text-accent" /> Voltar ao site
+            </Link>
             {NAV.map((g) => (
               <div key={g.id} className="mt-2">
                 <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-dim">{g.label}</div>

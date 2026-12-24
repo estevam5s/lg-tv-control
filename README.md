@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/icon.svg" alt="Sala de Controle · TV LG" width="96" />
+<img src="public/brand/icone.svg" alt="Sala de Controle · TV LG" width="96" />
 
 # Sala de Controle · TV LG
 
@@ -8,7 +8,7 @@
 
 Controle remoto, touchpad, teclado, apps, entradas e canais, espelho da tela ao vivo, transmissão de arquivos, automações agendadas, avisos na tela, tela inicial própria, piloto automático com IA e console SSAP. Testado na LG 43LJ551C-SB (webOS 3.5).
 
-[Painel](https://lg-tv-control.vercel.app) · [Guia para agentes](AGENTS.md)
+[Site](https://lg-tv-control.vercel.app) · [Painel](https://lg-tv-control.vercel.app/painel) · [Guia para agentes](AGENTS.md)
 
 ![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=white)
@@ -97,7 +97,7 @@ Qualquer pessoa na rede abre o painel. Para exigir código, crie `.env.local` co
 
 | Grupo | Página | O que faz |
 |---|---|---|
-| Controle | Painel (`/`) | O que está na TV agora, som, entradas e atalhos |
+| Controle | Painel (`/painel`) | O que está na TV agora, som, entradas e atalhos |
 | | Controle remoto (`/controle`) | Direcional, touchpad, teclado e números |
 | | Ao vivo (`/ao-vivo`) | Espelho da tela e "o que está passando" |
 | Conteúdo | Apps (`/apps`) | Abrir e fechar os apps instalados |
@@ -112,6 +112,27 @@ Qualquer pessoa na rede abre o painel. Para exigir código, crie `.env.local` co
 | | Sistema (`/sistema`) | Conexão, informações, console SSAP e registro |
 
 Tudo também é alcançável pela busca **⌘K**.
+
+---
+
+## Site público
+
+O endereço principal abre o site, e o painel fica em `/painel`. O site mora em `app/(site)`, as peças em `components/site` e os textos em `lib/site.ts`.
+Rotas: `/`, `/recursos`, `/como-funciona`, `/piloto-automatico`, `/de-longe`, `/instalar`, `/perguntas` e `/privacidade`. Elas são liberadas sem PIN em `proxy.ts`; todo o resto continua fechado no acesso remoto.
+No painel, "Voltar ao site" fica no pé da barra lateral e em Mais, no celular.
+
+---
+
+## Marca
+
+<img src="public/brand/icone.svg" alt="Símbolo: sofá com o botão de tocar" width="72" align="left" />
+
+O símbolo é um sofá visto de frente: o encosto traz o botão de tocar e o assento, a fresta da tela. É o lugar de onde se controla a TV. Limão `#C9F22C` sobre preto `#0A0A0A`, com azul `#3537EA` e rosa `#F531B3` no site. Letra Poppins no site e Geist no painel.
+
+Arquivos em `public/brand/`: `icone.svg`, `simbolo-cor.svg`, `simbolo-preto.svg`, `simbolo-branco.svg`, `favicon.ico`, `apple-touch-icon.png`, `icone-192.png`, `icone-512.png` e `compartilhar.png`.
+As duas ideias que não foram usadas estão em `docs/marca/`, com a folha de comparação.
+
+<br clear="left"/>
 
 ---
 
