@@ -259,6 +259,12 @@ brasileiro não tem "Live Plus" nem acordo de voz separados. Recusar os acordos 
 
 ---
 
+## Documentos legais, SEO e audiência
+
+- Nove documentos em `/legal` (termos, privacidade, cookies, LGPD, licença, tratamento de dados, retenção, SLA e segurança da informação). Os textos ficam em `lib/legal.ts`, e os nomes do rodapé em `lib/legal-links.ts`. Descrevem só o que o sistema faz: mudou o sistema, mude o texto. Não passaram por advogado.
+- Página 404 completa, `/sitemap.xml`, `/robots.txt`, endereço canônico, cartão de compartilhamento e ficha para buscadores. Tela nova do painel precisa entrar em `PAINEL`, no `proxy.ts`: endereço que não é do site nem do painel cai na 404.
+- Audiência pelo medidor do portal (`https://sistemas.estevamsouza.com.br/m.js`), sem cookie e só nas páginas públicas.
+
 ## Licença
 
 Software proprietário. Todos os direitos reservados. Uso restrito ao titular do repositório e a quem ele autorizar.

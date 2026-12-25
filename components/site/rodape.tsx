@@ -9,7 +9,7 @@ export function Rodape() {
       <div className="topo"><div><h2>{rodape.titulo}</h2><p>{rodape.texto}</p></div><div className="bolas"><Selo href={rodape.selo[0]} rotulo={rodape.selo[1]} texto={rodape.selo[2]} cor="a" /></div></div>
       <div className="mapa">{rodape.colunas.map((c) => <div key={c.nome}><h3>{c.nome}</h3>{c.links.map(([h, n]) => <Link key={h} href={h} prefetch={false}>{n}</Link>)}{c.texto && <p>{c.texto}</p>}</div>)}</div>
       <div className="nome" aria-hidden="true"><Simbolo />{casa.curto}</div>
-      <div className="fim"><span>{rodape.nota}</span><Link href="/privacidade">Privacidade</Link></div>
+      <div className="fim"><span>{rodape.nota}</span><Link href="/legal">Documentos legais</Link></div>
     </div></footer>
   );
 }

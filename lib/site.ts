@@ -1,3 +1,5 @@
+import { LEGAL_LINKS } from "./legal-links";
+
 /** Textos e rotas do site público. Só entra aqui o que o sistema faz de verdade. */
 export const casa = {
   nome: "Sala de Controle", curto: "Sala de Controle", url: "https://lg-tv-control.vercel.app", entrar: "/painel", botao: "Abrir painel",
@@ -13,6 +15,7 @@ export const rodape = {
     { nome: "O sistema", links: [["/recursos", "Recursos"], ["/piloto-automatico", "Piloto automático"], ["/de-longe", "Controle de longe"]] },
     { nome: "Começar", links: [["/instalar", "Instalar em casa"], ["/como-funciona", "Como funciona"], ["/perguntas", "Perguntas e limites"]] },
     { nome: "Painel", links: [["/painel", "Abrir painel"], ["/controle", "Controle no celular"], ["/ao-vivo", "Ver a tela agora"]] },
+    { nome: "Documentos", links: LEGAL_LINKS },
     { nome: "Testado em", links: [], texto: "LG 43LJ551C-SB com webOS 3.5. Outras TVs LG com webOS usam o mesmo protocolo, mas não foram testadas." },
   ] as { nome: string; links: [string, string][]; texto?: string }[],
   nota: "Projeto independente, sem ligação com a LG Electronics.",

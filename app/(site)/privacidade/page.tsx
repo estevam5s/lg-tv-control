@@ -5,9 +5,9 @@ export const metadata: Metadata = { title: "Privacidade", description: "O que fi
 export default function Privacidade() {
   return (
     <>
-      <TopoPagina nome="Privacidade" titulo={<>O que fica <em>em casa</em></>} texto="Atualizado em 24 de dezembro de 2026." />
+      <TopoPagina nome="Privacidade" titulo={<>O que fica <em>em casa</em></>} texto="Atualizado em 25 de dezembro de 2026." />
       <div className="w corpo"><div className="prosa">
-        <h2>Este site</h2><p>As páginas públicas não usam cookies, não têm rastreador e não pedem dados. A hospedagem é da Vercel, que registra os acessos por segurança.</p>
+        <h2>Este site</h2><p>As páginas públicas não usam cookies e não pedem dados. A medição de audiência é própria e conta páginas vistas, cliques, tempo de tela, aparelho, site de origem e país, estado e cidade aproximados. O IP é usado só na hora para achar a região e não é guardado. Esses números somem depois de 180 dias, e o sinal Global Privacy Control do navegador desliga a medição. A hospedagem é da Vercel, que registra os acessos por segurança.</p>
         <h2>O painel</h2><p>Ao entrar com o código, um cookie de sessão fica no aparelho por 6 meses. O navegador guarda também preferências do menu, como o tamanho da barra lateral.</p>
         <h2>No computador de casa</h2><p>Pareamento, automações, registro de comandos e histórico de uso ficam em arquivos locais. Eles não são publicados com o site. Para apagar, exclua a pasta de dados.</p>
         <h2>Pela internet</h2><p>No acesso remoto, comandos e imagens da tela passam pela Vercel e por um túnel da Cloudflare até o computador. O endereço da casa é guardado cifrado.</p>

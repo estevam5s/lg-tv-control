@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AUTH_COOKIE, isAuthorized } from "@/lib/auth";
 import { BRIDGE_HEADER, cameThroughTunnel, hasBridgeSecret, isRemote } from "@/lib/bridge";
+import { LEGAL_LINKS } from "@/lib/legal-links";
 import { bridgeEndpoint, forgetBridge } from "@/lib/bridge-resolve";
 
 // Dois papéis:
 // - na Vercel (BRIDGE_MODE=remote): exige o código de acesso e repassa /api/* para o computador de casa;
 // - em casa: bloqueia quem chega pelo túnel sem o segredo da ponte.
-const SITE = new Set(["/", "/recursos", "/como-funciona", "/piloto-automatico", "/de-longe", "/instalar", "/perguntas", "/privacidade", "/robots.txt", "/sitemap.xml"]);
+const SITE = new Set(["/", "/recursos", "/como-funciona", "/piloto-automatico", "/de-longe", "/instalar", "/perguntas", "/privacidade", "/legal", "/robots.txt", "/sitemap.xml"]);
+// telas do painel (pastas de app/(painel)); tela nova entra aqui. O que não é site nem painel cai na página 404
+const PAINEL = /^\/(acesso-remoto|ao-vivo|apps|automacoes|canais|controle|estatisticas|mensagens|midia|painel|piloto|sistema|visual)(\/|$)/;
 
 export async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
@@ -22,11 +25,12 @@ export async function proxy(req: NextRequest) {
   const isApi = path.startsWith("/api/");
 
   // site público: não toca na TV nem na casa
-  if (SITE.has(path)) return NextResponse.next();
+  if (SITE.has(path) || LEGAL_LINKS.some(([h]) => h === path)) return NextResponse.next();
+  if (path.startsWith("/legal/")) return NextResponse.rewrite(new URL("/nao-existe", req.url)); // documento que não existe responde 404 de verdade
   if (path === "/api/auth" || path === "/api/bridge") return NextResponse.next();
   if (!authed) {
     if (isApi || path === "/tv") return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
-    if (path !== "/login") return NextResponse.redirect(new URL("/login", req.url));
+    if (PAINEL.test(path)) return NextResponse.redirect(new URL("/login", req.url));
     return NextResponse.next();
   }
   if (!isApi && path !== "/tv") return NextResponse.next();

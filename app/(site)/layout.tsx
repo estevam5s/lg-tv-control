@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "@fontsource/poppins/latin-400.css";
 import "@fontsource/poppins/latin-400-italic.css";
 import "@fontsource/poppins/latin-500.css";
@@ -16,6 +17,15 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
+const ficha = {
+  "@context": "https://schema.org", "@type": "WebApplication", name: casa.nome, url: casa.url, description: casa.resumo, inLanguage: "pt-BR",
+  applicationCategory: "MultimediaApplication", operatingSystem: "Navegador", author: { "@type": "Person", name: "Estevam Souza", url: "https://www.estevamsouza.com.br" },
+};
+
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
-  return <div className="st"><a className="pular" href="#conteudo">Ir para o conteúdo</a><Cabecalho /><main id="conteudo">{children}</main><Rodape /></div>;
+  return <div className="st"><a className="pular" href="#conteudo">Ir para o conteúdo</a><Cabecalho /><main id="conteudo">{children}</main><Rodape />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ficha) }} />
+    {/* audiência do portal de sistemas: sem cookie, só no site público */}
+    <Script src="https://sistemas.estevamsouza.com.br/m.js" data-s="lg-tv-control.vercel.app" strategy="afterInteractive" />
+  </div>;
 }
