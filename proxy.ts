@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AUTH_COOKIE, isAuthorized } from "@/lib/auth";
+import { AUTH_COOKIE, authEnabled, isAuthorized } from "@/lib/auth";
 import { BRIDGE_HEADER, cameThroughTunnel, hasBridgeSecret, isRemote } from "@/lib/bridge";
 import { LEGAL_LINKS } from "@/lib/legal-links";
 import { bridgeEndpoint, forgetBridge } from "@/lib/bridge-resolve";
@@ -21,7 +21,8 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const authed = isAuthorized(req.cookies.get(AUTH_COOKIE)?.value);
+  // na internet, sem TV_PIN configurado ninguém entra (em casa, o código é opcional)
+  const authed = authEnabled() && isAuthorized(req.cookies.get(AUTH_COOKIE)?.value);
   const isApi = path.startsWith("/api/");
 
   // site público: não toca na TV nem na casa
