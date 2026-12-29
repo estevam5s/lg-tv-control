@@ -9,6 +9,7 @@ import "@fontsource/poppins/latin-700-italic.css";
 import "./site.css";
 import { Cabecalho } from "@/components/site/movimento";
 import { Rodape } from "@/components/site/rodape";
+import ChatSistema from "@/components/chat-sistema";
 import { casa } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -23,7 +24,7 @@ const ficha = {
 };
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
-  return <div className="st"><a className="pular" href="#conteudo">Ir para o conteúdo</a><Cabecalho /><main id="conteudo">{children}</main><Rodape />
+  return <div className="st"><a className="pular" href="#conteudo">Ir para o conteúdo</a><Cabecalho /><main id="conteudo">{children}</main><Rodape /><ChatSistema />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ficha) }} />
     {/* audiência do portal de sistemas: sem cookie, só no site público */}
     <Script src="https://sistemas.estevamsouza.com.br/m.js" data-s="lg-tv-control.vercel.app" strategy="afterInteractive" />
