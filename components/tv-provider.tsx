@@ -25,6 +25,10 @@ type Toast = { id: number; msg: string; kind: "ok" | "error" };
 type Ctx = {
   state: TvState | null;
   live: boolean;
+  /** O servidor de casa respondeu? Começa em "procurando" */
+  casa: "procurando" | "ok" | "fora";
+  motivo?: string;
+  tentar: () => Promise<void>;
   logs: LogEntry[];
   call: <T = Record<string, unknown>>(uri: string, payload?: unknown, okMsg?: string) => Promise<T | undefined>;
   button: (name: string) => Promise<void>;
@@ -43,6 +47,8 @@ export function useTv() {
 export function TvProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<TvState | null>(null);
   const [live, setLive] = useState(false);
+  const [casa, setCasa] = useState<Ctx["casa"]>("procurando");
+  const [motivo, setMotivo] = useState<string>();
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(0);
@@ -60,6 +66,7 @@ export function TvProvider({ children }: { children: React.ReactNode }) {
     let watchdog: ReturnType<typeof setTimeout>;
     let poll: ReturnType<typeof setInterval> | null = null;
     let alive = true;
+    let falhas = 0;
     apiFetch<LogEntry[]>("/api/tv/log").then(setLogs).catch(() => {});
 
     // Pela internet (Vercel + túnel) o SSE chega em buffer e nunca entrega nada:
@@ -74,9 +81,13 @@ export function TvProvider({ children }: { children: React.ReactNode }) {
           if (!alive) return;
           setState(s);
           setLive(true);
+          setCasa("ok");
           if (tick++ % 5 === 0) apiFetch<LogEntry[]>("/api/tv/log").then((l) => alive && setLogs(l)).catch(() => {});
-        } catch {
-          if (alive) setLive(false);
+        } catch (e) {
+          if (!alive) return;
+          setLive(false);
+          setCasa("fora");
+          setMotivo((e as Error).message);
         }
       };
       once();
@@ -89,6 +100,8 @@ export function TvProvider({ children }: { children: React.ReactNode }) {
       es.addEventListener("state", (e) => {
         clearTimeout(watchdog);
         setLive(true);
+        setCasa("ok");
+        falhas = 0;
         setState(JSON.parse((e as MessageEvent).data));
       });
       es.addEventListener("log", (e) => setLogs((l) => [...l.slice(-199), JSON.parse((e as MessageEvent).data)]));
@@ -97,8 +110,12 @@ export function TvProvider({ children }: { children: React.ReactNode }) {
         clearTimeout(watchdog);
         setLive(false);
         es?.close();
-        apiFetch("/api/auth").catch(() => {});
-        retry = setTimeout(open, 3000);
+        // pergunta pelo caminho comum: diz o motivo da falha e, se só o SSE falhou, mostra o estado assim mesmo
+        apiFetch<TvState>("/api/tv/status").then(
+          (s) => { if (alive) { setState(s); setLive(true); setCasa("ok"); } },
+          (e: Error) => { if (alive) { setCasa("fora"); setMotivo(e.message); } },
+        );
+        retry = setTimeout(open, ++falhas > 5 ? 15000 : 3000);
       });
     };
     open();
@@ -150,7 +167,22 @@ export function TvProvider({ children }: { children: React.ReactNode }) {
     [notify],
   );
 
-  const value = useMemo(() => ({ state, live, logs, call, button, power, notify }), [state, live, logs, call, button, power, notify]);
+  const tentar = useCallback(async () => {
+    try {
+      setState(await apiFetch<TvState>("/api/tv/status"));
+      setLive(true);
+      setCasa("ok");
+    } catch (e) {
+      setCasa("fora");
+      setMotivo((e as Error).message);
+      notify((e as Error).message, "error");
+    }
+  }, [notify]);
+
+  const value = useMemo(
+    () => ({ state, live, casa, motivo, tentar, logs, call, button, power, notify }),
+    [state, live, casa, motivo, tentar, logs, call, button, power, notify],
+  );
 
   return (
     <TvCtx.Provider value={value}>
@@ -160,7 +192,7 @@ export function TvProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             role="status"
-            className={`pointer-events-auto max-w-sm rounded-md border px-3.5 py-2.5 text-sm shadow-lg ${
+            className={`tv-entra pointer-events-auto max-w-sm rounded-md border px-3.5 py-2.5 text-sm shadow-lg ${
               t.kind === "error" ? "border-red-900/60 bg-red-950 text-red-100" : "border-line bg-raised text-fg"
             }`}
           >

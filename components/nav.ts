@@ -1,5 +1,6 @@
 import {
-  AppWindow, BarChart3, Bot, Cable, Cast, Gamepad2, Globe2, LayoutGrid, MessageSquareText, MonitorPlay, Palette, Settings2, Workflow,
+  AppWindow, BarChart3, Bot, Cable, CalendarClock, Camera, Cast, Clapperboard, FileText, Gamepad2, Globe2, Hourglass, Keyboard, LayoutGrid,
+  MessageSquareText, MonitorPlay, Moon, Palette, Settings2, Star, Stethoscope, Volume2, Workflow,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,12 +25,16 @@ export const NAV: NavGroup[] = [
         ],
       },
       { href: "/ao-vivo", label: "Ao vivo", icon: MonitorPlay, desc: "Espelho da tela e o que está passando", keywords: "espelho tela filme identificar" },
+      { href: "/som", label: "Som", icon: Volume2, desc: "Volume, saída de áudio, níveis e teto", keywords: "audio mudo caixa soundbar" },
+      { href: "/dormir", label: "Dormir", icon: Moon, desc: "Desligar sozinha, na hora ou aos poucos", keywords: "timer desligar noite sono" },
+      { href: "/atalhos", label: "Teclado do computador", short: "Teclado", icon: Keyboard, desc: "Controlar a TV com as teclas do Mac", keywords: "atalhos teclas setas" },
     ],
   },
   {
     id: "conteudo",
     label: "Conteúdo",
     items: [
+      { href: "/favoritos", label: "Favoritos", icon: Star, desc: "Apps, canais e sites a uma tecla", keywords: "atalhos preferidos" },
       { href: "/apps", label: "Apps", icon: AppWindow, desc: "Abrir e fechar apps instalados" },
       {
         href: "/canais", label: "Entradas e canais", short: "Canais", icon: Cable, desc: "HDMI, TV ao vivo e lista de canais",
@@ -46,12 +51,15 @@ export const NAV: NavGroup[] = [
           { label: "Arquivos", href: "/midia#arquivos", keywords: "video foto musica upload" },
         ],
       },
+      { href: "/capturas", label: "Capturas", icon: Camera, desc: "Fotos da tela, guardadas neste aparelho", keywords: "screenshot foto tela print" },
     ],
   },
   {
     id: "automacao",
     label: "Automação",
     items: [
+      { href: "/cenas", label: "Cenas", icon: Clapperboard, desc: "Rotinas prontas: cinema, jogo, visita", keywords: "modo cinema futebol rotina" },
+      { href: "/agenda", label: "Agenda", icon: CalendarClock, desc: "A semana com tudo que roda sozinho", keywords: "horario calendario semana agendamento" },
       {
         href: "/automacoes", label: "Automações", icon: Workflow, desc: "Sequências de comandos e agendamentos",
         subs: [
@@ -69,6 +77,9 @@ export const NAV: NavGroup[] = [
     label: "Sistema",
     items: [
       { href: "/estatisticas", label: "Estatísticas", icon: BarChart3, desc: "Tempo de uso, apps mais vistos e horários", keywords: "uso graficos relatorio" },
+      { href: "/relatorio", label: "Relatório", icon: FileText, desc: "Compara períodos e exporta planilha", keywords: "csv exportar comparar semana mes" },
+      { href: "/limite", label: "Limite de uso", icon: Hourglass, desc: "Meta por dia, aviso e desligamento", keywords: "meta crianca tempo de tela" },
+      { href: "/diagnostico", label: "Diagnóstico", icon: Stethoscope, desc: "Onde a ligação com a TV parou", keywords: "erro offline teste conexao lento" },
       { href: "/acesso-remoto", label: "Acesso remoto", icon: Globe2, desc: "Controlar de fora de casa pela Vercel", keywords: "vercel ponte tunel internet" },
       {
         href: "/sistema", label: "Sistema", icon: Settings2, desc: "Conexão, informações, console e registro",

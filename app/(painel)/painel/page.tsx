@@ -1,39 +1,107 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Camera, Minus, MonitorOff, Moon, Play, Plus, Power, RefreshCw, Volume2, VolumeX } from "lucide-react";
+import { SoundOutput, useVolume } from "@/components/som";
 import { useTv } from "@/components/tv-provider";
 import { useApps, useAppNames } from "@/components/use-apps";
-import { Button, Empty, PageHeader, Section, Select, Spinner } from "@/components/ui";
+import { Button, Empty, PageHeader, Section, Spinner } from "@/components/ui";
 import { apiFetch, cn, iconUrl } from "@/lib/client";
+import { DIAS, duracao, proximas, type Horario, type Uso } from "@/lib/formato";
+import { usePref } from "@/lib/pref";
 import { useFetch } from "@/lib/use-fetch";
 
 type Input = { id: string; label: string; connected: boolean; appId?: string };
 type Macro = { id: string; name: string };
 
 export default function Dashboard() {
-  const { state } = useTv();
+  const { state, casa } = useTv();
   const on = state?.status === "connected";
 
   return (
     <>
       <PageHeader title="Painel" desc="O que está passando, volume, entradas e atalhos." />
-      {!state ? (
+      {casa === "fora" ? (
+        <SemCasa />
+      ) : !state ? (
         <Spinner />
       ) : on ? (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3 min-[1900px]:grid-cols-4">
           <NowPlaying />
           <VolumeCard />
           <QuickApps />
           <InputsCard />
           <MacrosCard />
           <SleepCard />
+          <UsoCard />
+          <SeguintesCard />
         </div>
       ) : (
-        <OfflineCard />
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="lg:col-span-2"><OfflineCard /></div>
+          <UsoCard />
+          <SeguintesCard />
+        </div>
       )}
     </>
+  );
+}
+
+const SEM_CASA: [string, string, string][] = [
+  ["/diagnostico", "Descobrir onde parou", "Testa cada trecho do caminho e diz o que fazer."],
+  ["/favoritos", "Arrumar os favoritos", "A lista fica neste aparelho; dá para reordenar já."],
+  ["/capturas", "Rever as capturas", "As fotos da tela guardadas aqui abrem sem a TV."],
+  ["/atalhos", "Ver as teclas", "O que cada tecla do Mac faz na TV."],
+];
+
+/** Com o computador de casa desligado, mostra o que ainda funciona em vez de girar para sempre. */
+function SemCasa() {
+  return (
+    <Section title="Enquanto a casa não volta" desc="O servidor que fala com a TV roda num computador da casa. Ligue o Mac e rode npm run casa na pasta do projeto.">
+      <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+        {SEM_CASA.map(([href, nome, texto]) => (
+          <Link key={href} href={href} className="group rounded-md border border-line p-4 transition-colors hover:border-accent/50 hover:bg-raised">
+            <span className="block text-sm font-medium group-hover:text-accent">{nome}</span>
+            <span className="mt-1 block text-sm text-muted">{texto}</span>
+          </Link>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function UsoCard() {
+  const { data } = useFetch<Uso>("/api/stats?dias=7");
+  const [meta] = usePref("lgtv:meta-min", 180);
+  const max = Math.max(1, ...(data?.perDay.map((d) => d.ms) ?? []));
+  return (
+    <Section title="Uso da semana" actions={<Link href="/relatorio" className="text-xs text-muted hover:text-fg">Relatório</Link>}>
+      {!data ? <Spinner /> : (
+        <>
+          <div className="flex items-baseline justify-between"><span className="font-mono text-3xl font-semibold tabular-nums">{duracao(data.todayMs)}</span><Link href="/limite" className={cn("text-xs hover:underline", data.todayMs > meta * 60000 ? "text-bad" : "text-dim")}>hoje, meta de {duracao(meta * 60000)}</Link></div>
+          <div className="mt-4 flex h-20 items-end gap-1.5">
+            {data.perDay.map((d, i) => <span key={d.day} title={`${d.day.slice(8)}/${d.day.slice(5, 7)}: ${duracao(d.ms)}`} className={cn("tv-barra flex-1 rounded-t", i === data.perDay.length - 1 ? "bg-accent" : "bg-hover")} style={{ height: `${Math.max(3, (d.ms / max) * 100)}%`, animationDelay: `${i * 40}ms` }} />)}
+          </div>
+        </>
+      )}
+    </Section>
+  );
+}
+
+function SeguintesCard() {
+  const horas = useFetch<Horario[]>("/api/schedules");
+  const macros = useFetch<Macro[]>("/api/macros");
+  const [agora] = useState(() => new Date());
+  const lista = proximas(horas.data ?? [], agora, 4);
+  return (
+    <Section title="A seguir" actions={<Link href="/agenda" className="text-xs text-muted hover:text-fg">Agenda</Link>}>
+      {!horas.data ? <Spinner /> : lista.length === 0 ? <p className="text-sm text-muted">Nada marcado. <Link href="/cenas" className="underline underline-offset-4 hover:text-fg">Escolha uma cena</Link> e ponha um horário.</p> : (
+        <ul className="space-y-2.5 text-sm">
+          {lista.map(({ h, quando }) => <li key={h.id + +quando} className="flex justify-between gap-3"><span className="truncate">{macros.data?.find((m) => m.id === h.macroId)?.name ?? "Automação"}</span><span className="shrink-0 font-mono text-xs text-muted">{DIAS[quando.getDay()]} {h.time}</span></li>)}
+        </ul>
+      )}
+    </Section>
   );
 }
 
@@ -124,18 +192,7 @@ function NowPlaying() {
 
 function VolumeCard() {
   const { state, call, button } = useTv();
-  const [local, setLocal] = useState<number | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const vol = local ?? state?.volume ?? 0;
-
-  const set = (v: number) => {
-    setLocal(v);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(async () => {
-      await call("ssap://audio/setVolume", { volume: v });
-      setLocal(null);
-    }, 120);
-  };
+  const { vol, set } = useVolume();
 
   return (
     <Section title="Som" actions={
@@ -155,34 +212,6 @@ function VolumeCard() {
       </div>
       <SoundOutput />
     </Section>
-  );
-}
-
-const OUTPUTS: Record<string, string> = {
-  tv_speaker: "Alto-falantes da TV",
-  external_optical: "Saída óptica",
-  external_arc: "HDMI ARC",
-  external_speaker: "Caixa externa",
-  lineout: "Saída de linha",
-  headphone: "Fone de ouvido",
-  bt_soundbar: "Bluetooth",
-  tv_external_speaker: "TV + óptica",
-};
-
-function SoundOutput() {
-  const { state, call } = useTv();
-  const current = state?.soundOutput;
-  return (
-    <label className="mt-4 block">
-      <span className="mb-1.5 block text-xs text-muted">Saída de áudio</span>
-      <Select
-        value={current ?? ""}
-        onChange={(e) => call("ssap://com.webos.service.apiadapter/audio/changeSoundOutput", { output: e.target.value }, "Saída de áudio alterada")}
-      >
-        {!current && <option value="">Desconhecida</option>}
-        {Object.entries(OUTPUTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-      </Select>
-    </label>
   );
 }
 

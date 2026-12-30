@@ -44,7 +44,7 @@ Controle remoto, touchpad, teclado, apps, entradas e canais, espelho da tela ao 
 
 | Item | Quantidade |
 |---|---|
-| Páginas do painel | 14 |
+| Páginas do painel | 24 |
 | Rotas de API | 36 |
 | Grupos do menu | 4 (Controle, Conteúdo, Automação, Sistema) |
 | Intervalo das automações | conferidas a cada 20 s com o servidor rodando |
@@ -57,7 +57,7 @@ Controle remoto, touchpad, teclado, apps, entradas e canais, espelho da tela ao 
 
 1. O servidor abre uma conexão SSAP (WebSocket na porta 3000 da TV) e pareia uma vez com o manifesto assinado.
 2. Botões, cursor e rolagem vão pelo socket de ponteiro; liga a TV por Wake-on-LAN e a acha na rede por SSDP.
-3. O painel recebe volume, app e canal em tempo real e mostra tudo nas 14 páginas (ou pela busca ⌘K).
+3. O painel recebe volume, app e canal em tempo real e mostra tudo nas 24 páginas (ou pela busca ⌘K).
 4. Fora de casa, a versão na Vercel repassa os comandos para o computador de casa que fala com a TV.
 
 ---
@@ -100,14 +100,24 @@ Qualquer pessoa na rede abre o painel. Para exigir código, crie `.env.local` co
 | Controle | Painel (`/painel`) | O que está na TV agora, som, entradas e atalhos |
 | | Controle remoto (`/controle`) | Direcional, touchpad, teclado e números |
 | | Ao vivo (`/ao-vivo`) | Espelho da tela e "o que está passando" |
-| Conteúdo | Apps (`/apps`) | Abrir e fechar os apps instalados |
+| | Som (`/som`) | Volume, saída de áudio, níveis, teto e mudança aos poucos |
+| | Dormir (`/dormir`) | Timer, hora certa e som baixando até desligar |
+| | Teclado do computador (`/atalhos`) | As teclas do Mac como controle remoto |
+| Conteúdo | Favoritos (`/favoritos`) | Apps, entradas, canais e sites, abertos de 1 a 9 |
+| | Apps (`/apps`) | Abrir e fechar os apps instalados |
 | | Entradas e canais (`/canais`) | HDMI, TV ao vivo e lista de canais |
 | | Transmitir (`/midia`) | YouTube, páginas da web e arquivos deste computador |
-| Automação | Automações (`/automacoes`) | Sequências de comandos e agendamentos |
+| | Capturas (`/capturas`) | Fotos da tela guardadas no navegador, uma a uma ou em sequência |
+| Automação | Cenas (`/cenas`) | Nove rotinas prontas para rodar ou guardar |
+| | Agenda (`/agenda`) | A semana inteira e o que roda a seguir |
+| | Automações (`/automacoes`) | Sequências de comandos e agendamentos |
 | | Piloto automático (`/piloto`) | A IA navega nos menus da TV por você |
 | | Mensagens na tela (`/mensagens`) | Avisos e alertas por cima da imagem |
 | | Visual da TV (`/visual`) | Tela inicial própria com tema e papel de parede |
 | Sistema | Estatísticas (`/estatisticas`) | Tempo de uso, apps mais vistos e horários |
+| | Relatório (`/relatorio`) | Compara com o período anterior, copia, exporta CSV e imprime |
+| | Limite de uso (`/limite`) | Meta por dia, recado na tela e desligamento |
+| | Diagnóstico (`/diagnostico`) | Testa cada trecho até a TV e diz o que fazer |
 | | Acesso remoto (`/acesso-remoto`) | Controlar de fora de casa pela Vercel |
 | | Sistema (`/sistema`) | Conexão, informações, console SSAP e registro |
 

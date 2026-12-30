@@ -9,7 +9,7 @@ import { bridgeEndpoint, forgetBridge } from "@/lib/bridge-resolve";
 // - em casa: bloqueia quem chega pelo túnel sem o segredo da ponte.
 const SITE = new Set(["/", "/recursos", "/como-funciona", "/piloto-automatico", "/de-longe", "/instalar", "/perguntas", "/privacidade", "/legal", "/robots.txt", "/sitemap.xml"]);
 // telas do painel (pastas de app/(painel)); tela nova entra aqui. O que não é site nem painel cai na página 404
-const PAINEL = /^\/(acesso-remoto|ao-vivo|apps|automacoes|canais|controle|estatisticas|mensagens|midia|painel|piloto|sistema|visual)(\/|$)/;
+const PAINEL = /^\/(acesso-remoto|agenda|ao-vivo|apps|atalhos|automacoes|canais|capturas|cenas|controle|diagnostico|dormir|estatisticas|favoritos|limite|mensagens|midia|painel|piloto|relatorio|sistema|som|visual)(\/|$)/;
 
 export async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;

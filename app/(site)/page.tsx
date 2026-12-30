@@ -24,7 +24,7 @@ export default function Inicio() {
           <div className="t">
             <div><Acende>A TV LG já aceita comandos pela rede. A Sala de Controle conversa com ela nesse idioma: muda o volume, abre a Netflix, troca a entrada, digita no teclado, mostra o que está na tela e guarda sequências para repetir depois.</Acende>
               <div className="ac"><Link className="bt" href="/recursos">Ver recursos<Seta /></Link><Link className="bt2" href="/como-funciona">Como funciona</Link></div></div>
-            <div className="duo"><div className="cartao-l"><b>14 telas</b><span>no painel, todas ao alcance da busca ⌘K</span></div><div className="fig"><A.Tv /></div></div>
+            <div className="duo"><div className="cartao-l"><b>24 telas</b><span>no painel, todas ao alcance da busca ⌘K</span></div><div className="fig"><A.Tv /></div></div>
           </div>
         </div>
       </div></section>
